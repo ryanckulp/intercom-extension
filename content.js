@@ -1,5 +1,6 @@
 (function () {
   const BTN_ID = 'trmnl-intercom-edit-btn';
+  let restoreTimer = null;
 
   function ensureButton() {
     let btn = document.getElementById(BTN_ID);
@@ -20,6 +21,7 @@
   }
 
   async function onClick() {
+    clearTimeout(restoreTimer);
     const btn = ensureButton();
     const original = '✎ Edit in Intercom';
     btn.disabled = true;
@@ -34,7 +36,7 @@
     } catch (e) {
       console.error('[Edit in Intercom]', e);
       btn.textContent = "Couldn't find article ID";
-      setTimeout(function () {
+      restoreTimer = setTimeout(function () {
         btn.textContent = original;
       }, 2500);
     } finally {
@@ -46,14 +48,17 @@
   function onLocationChange() {
     updateVisibility();
   }
-  ['pushState', 'replaceState'].forEach(function (method) {
-    const original = history[method];
-    history[method] = function () {
-      const result = original.apply(this, arguments);
-      window.dispatchEvent(new Event('trmnl-locationchange'));
-      return result;
-    };
-  });
+  if (!history._trmnlPatched) {
+    history._trmnlPatched = true;
+    ['pushState', 'replaceState'].forEach(function (method) {
+      const original = history[method];
+      history[method] = function () {
+        const result = original.apply(this, arguments);
+        window.dispatchEvent(new Event('trmnl-locationchange'));
+        return result;
+      };
+    });
+  }
   window.addEventListener('popstate', onLocationChange);
   window.addEventListener('trmnl-locationchange', onLocationChange);
 
