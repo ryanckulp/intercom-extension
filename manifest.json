@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Edit in Intercom (TRMNL Help Center)",
+  "version": "1.0.0",
+  "description": "Adds an \"Edit in Intercom\" button to help.trmnl.com articles that opens the Intercom editor for that article.",
+  "host_permissions": ["https://help.trmnl.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://help.trmnl.com/*"],
+      "js": ["lib.js", "content.js"],
+      "css": ["button.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
