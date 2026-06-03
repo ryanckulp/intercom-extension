@@ -1,9 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { isArticlePath } = require('../lib.js');
+const { isArticlePath, extractNextData, buildEditorUrl } = require('../lib.js');
 const fs = require('node:fs');
 const path = require('node:path');
-const { buildEditorUrl } = require('../lib.js');
 
 const fixture = fs.readFileSync(
   path.join(__dirname, 'fixtures', 'article.html'),
@@ -30,6 +29,13 @@ test('buildEditorUrl builds the correct editor URL from a real article', () => {
 
 test('buildEditorUrl throws when __NEXT_DATA__ is missing', () => {
   assert.throws(() => buildEditorUrl('<html></html>'), /NEXT_DATA_NOT_FOUND/);
+});
+
+test('extractNextData throws on malformed JSON', () => {
+  assert.throws(
+    () => extractNextData('<script id="__NEXT_DATA__">{bad}</script>'),
+    /NEXT_DATA_PARSE_FAILED/
+  );
 });
 
 test('buildEditorUrl throws when articleContent.id is missing', () => {

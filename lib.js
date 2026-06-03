@@ -18,8 +18,8 @@ function buildEditorUrl(html) {
   const articleContent = pageProps && pageProps.articleContent;
   const contentId = articleContent && articleContent.id;
   const appId = pageProps && pageProps.app && pageProps.app.id;
-  if (!contentId) throw new Error('CONTENT_ID_NOT_FOUND');
-  if (!appId) throw new Error('APP_ID_NOT_FOUND');
+  if (contentId == null) throw new Error('CONTENT_ID_NOT_FOUND');
+  if (appId == null) throw new Error('APP_ID_NOT_FOUND');
   const params = new URLSearchParams({
     activeContentId: String(contentId),
     activeContentType: 'article',
